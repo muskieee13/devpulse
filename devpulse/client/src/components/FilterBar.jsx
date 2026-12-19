@@ -1,4 +1,6 @@
 export default function FilterBar({ filters, onChange }) {
+  const hasFilters = Boolean(filters.search || filters.status || filters.severity);
+
   return (
     <section className="filter-bar" aria-label="Filter incidents">
       <input
@@ -33,6 +35,15 @@ export default function FilterBar({ filters, onChange }) {
         <option value="High">High</option>
         <option value="Critical">Critical</option>
       </select>
+
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={() => onChange({ search: '', status: '', severity: '' })}
+        disabled={!hasFilters}
+      >
+        Clear Filters
+      </button>
     </section>
   );
 }

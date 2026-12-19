@@ -134,25 +134,29 @@ npm install
 
 ## AI Development Experience (Code0)
 
-> **TODO before submitting:** Open this project in VS Code with the **Code0** extension (`frigga.code0`) and complete 3–5 real tasks (e.g., explaining code relationships, adding a feature, debugging, or writing a test), then replace the placeholders below with what you actually observed and verified.
-
 1. **Codebase & Architecture Understanding**
-   - **Goal:** *(e.g., Used Code0 to trace how `/api/incidents` requests flow from `client/src/services/api.js` to `server/controllers/incidentController.js`.)*
-   - **How Code0 helped:** *(Describe what Code0 explained.)*
-   - **Independently verified:** *(What you checked manually in the files/terminal.)*
-   - **Outcome:** *(Result.)*
+   - **Goal:** Traced how `/api/incidents` requests flow from `client/src/services/api.js` to `server/controllers/incidentController.js` and MongoDB.
+   - **How Code0 helped:** Mapped the full request path (`App.jsx` → `client/src/services/api.js` → Vite `/api` proxy → `server/app.js` → `server/routes/incidentRoutes.js` → `server/controllers/incidentController.js` → `server/models/Incident.js` → MongoDB). After initial direct file lookups returned no result, Code0 recovered by searching with glob patterns and reading the full files.
+   - **Independently verified:** Checked `server/app.js`, `server/server.js`, `server/controllers/incidentController.js`, and `server/models/Incident.js` manually to confirm route mounting, middleware order, schema validations, and `MONGO_URI` setup (noting `env.example` uses `PORT=5050` while `server.js` falls back to `5000`).
+   - **Outcome:** Confirmed clean separation between routing, controller logic, and Mongoose schema validation.
 
 2. **Validation & Error Handling Review**
-   - **Goal:** *(e.g., Asked Code0 to review Mongoose validation and `errorHandler.js` for edge cases like invalid ObjectIds.)*
-   - **How Code0 helped:** *(Describe.)*
-   - **Independently verified:** *(Tested with an invalid ID like `/api/incidents/123` and verified 400 JSON response.)*
-   - **Outcome:** *(Result.)*
+   - **Goal:** Reviewed `server/middleware/errorHandler.js` for handling invalid MongoDB ObjectIds and edge cases.
+   - **How Code0 helped:** Explained how `errorHandler.js` catches Mongoose `CastError` and returns HTTP `400` (`{ "success": false, "message": "Invalid _id: ..." }`), keeping it distinct from HTTP `404` when a syntactically valid ObjectId does not exist.
+   - **Independently verified:** Reviewed `server/middleware/errorHandler.js` and `server/controllers/incidentController.js` (`findById`, `findByIdAndUpdate`, and `findByIdAndDelete` forwarding errors to `next(error)`).
+   - **Outcome:** Verified centralized, consistent JSON error responses for invalid IDs.
 
 3. **Component / Feature Enhancement**
-   - **Goal:** *(e.g., Used Code0 to assist with adding or refactoring a UI/API feature.)*
-   - **How Code0 helped:** *(Describe.)*
-   - **Independently verified:** *(Tested in browser & `npm run build`.)*
-   - **Outcome:** *(Result.)*
+   - **Goal:** Added a **"Clear Filters"** button to `FilterBar.jsx` to reset active search, status, and severity filters.
+   - **How Code0 helped:** Inspected `FilterBar.jsx` and `index.css`, added the button that resets all filter states and disables itself when no filters are active, and restored client dependencies to verify the build (recovering automatically after an initial PowerShell path typo).
+   - **Independently verified:** Verified the change builds cleanly using `npm run build`.
+   - **Outcome:** Improved dashboard usability with a working, self-disabling filter reset button and a passing production build.
+
+4. **Unit Test Expansion**
+   - **Goal:** Added a matching unit test in `server/tests/incident.test.js` covering invalid MongoDB incident IDs.
+   - **How Code0 helped:** Checked existing test patterns, added the new invalid-ID test case, restored missing server dependencies, and re-ran the test suite.
+   - **Independently verified:** Verified via `npm test` output that all **5 tests passed**, including the new test.
+   - **Outcome:** Expanded automated backend test coverage for error-handling paths.
 
 ---
 

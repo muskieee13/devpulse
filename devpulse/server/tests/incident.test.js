@@ -64,4 +64,13 @@ describe('DevPulse API & Schema Tests', () => {
     assert.ok(err.errors.description);
     assert.ok(err.errors.severity);
   });
+
+  it('returns 400 for an invalid MongoDB incident ID', async () => {
+    const app = createApp();
+    const { status, body } = await requestApp(app, '/api/incidents/not-a-valid-id');
+
+    assert.equal(status, 400);
+    assert.equal(body.success, false);
+    assert.equal(body.message, 'Invalid _id: not-a-valid-id');
+  });
 });
